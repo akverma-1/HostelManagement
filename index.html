@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEC Jamui | Complaint System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2b8de2;
+            --primary-dark: #1f6cb3;
+            --secondary-color: #2c3e50;
+            --background-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --border-color: #e1e4e8;
+            --success-color: #10b981;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin-top: 0.5rem;
+            opacity: 0.9;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+        }
+
+        form {
+            width: min(90%, 800px);
+            margin: 2rem auto;
+            padding: clamp(1rem, 3vw, 2rem);
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: clamp(1rem, 2vw, 1.5rem);
+            margin-top: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: clamp(0.9rem, 1.5vw, 0.95rem);
+            font-weight: 500;
+            color: rgb(192, 191, 191);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: clamp(0.6rem, 2vw, 0.75rem) 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: clamp(0.9rem, 1.5vw, 1rem);
+            transition: var(--transition);
+            width: 100%;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(43, 141, 226, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: clamp(0.8rem, 2vw, 1rem) clamp(1.5rem, 3vw, 2rem);
+            border: none;
+            border-radius: 8px;
+            font-size: clamp(0.9rem, 1.5vw, 1rem);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(43, 141, 226, 0.25);
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+        }
+
+        .popup-content {
+            position: relative;
+            background: white;
+            margin: 15% auto;
+            padding: clamp(1.5rem, 3vw, 2rem);
+            width: min(90%, 500px);
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            animation: scaleUp 0.3s ease;
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-content i {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+
+        .popup-content h2 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .popup-content p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        .close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close:hover {
+            color: var(--secondary-color);
+        }
+
+        .ok-btn {
+            background: var(--success-color);
+            color: white;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .ok-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Mobile Specific Styles */
+        @media (max-width: 480px) {
+            .header {
+                padding: 1rem 0.5rem;
+            }
+
+            form {
+                margin: 1rem auto;
+                padding: 1rem;
+            }
+
+            .form-grid {
+                gap: 0.8rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+
+            .popup-content {
+                margin: 10% auto;
+                padding: 1.2rem;
+            }
+        }
+
+        /* Tablet Specific Styles */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .header {
+                padding: 1.5rem 1rem;
+            }
+
+            form {
+                margin: 1.5rem auto;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Laptop and Desktop Specific Styles */
+        @media (min-width: 769px) {
+            .header {
+                padding: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .submit-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(43, 141, 226, 0.25);
+            }
+        }
+
+        /* Large Desktop Specific Styles */
+        @media (min-width: 1200px) {
+            .form {
+                max-width: 1000px;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        /* Touch Device Optimizations */
+        @media (hover: none) {
+            .submit-btn:active {
+                transform: scale(0.98);
+            }
+        }
+
+        /* High DPI Screen Optimizations */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .header {
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background-color: #1a1a1a;
+                --text-color: #ffffff;
+                --border-color: #333333;
+            }
+
+            form {
+                background: #242424;
+            }
+
+            .form-group input,
+            .form-group select {
+                background: #333333;
+                color: white;
+            }
+
+            .popup-content {
+                background: #242424;
+                color: white;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .header {
+                background: none;
+                color: black;
+                box-shadow: none;
+            }
+
+            form {
+                box-shadow: none;
+            }
+
+            .submit-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>GEC Jamui Complaint Portal</h1>
+        <p>Submit your complaints and we'll address them promptly</p>
+    </header>
+
+    <form action="/post" method="post" id="complaintForm">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="Name" 
+                    placeholder="Enter your full name" 
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="reg_no">Registration Number</label>
+                <input 
+                    type="number" 
+                    id="reg_no" 
+                    name="reg_no" 
+                    placeholder="Enter your registration number" 
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="roll_no">Roll Number</label>
+                <input 
+                    type="text" 
+                    id="roll_no" 
+                    name="roll_no" 
+                    placeholder="Enter your roll number" 
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="mob_no">Mobile Number</label>
+                <input 
+                    type="tel" 
+                    id="mob_no" 
+                    name="mob_no" 
+                    placeholder="Enter your mobile number" 
+                    pattern="[0-9]{10}" 
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="building">Building</label>
+                <select name="building" id="building" required>
+                    <option value="">Select Building</option>
+                    <option value="CV Raman">CV Raman</option>
+                    <option value="Aryabhatta Bhawan">Aryabhatta Bhawan</option>
+                    <option value="Vaishali Bhawan">Vaishali Bhawan</option>
+                    <option value="Professor Quarter">Professor Quarter</option>
+                    <option value="Principal Quarter">Principal Quarter</option>
+                    <option value="Guest House">Guest House</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="room_no">Room Number</label>
+                <input 
+                    type="text" 
+                    id="room_no" 
+                    name="room_no" 
+                    placeholder="Enter your room number" 
+                    required
+                />
+            </div>
+
+            <div class="form-group">
+                <label for="issue">Type of Issue</label>
+                <select name="issue" id="issue" required>
+                    <option value="">Select Issue</option>
+                    <option value="Fan Issue">Fan Issue</option>
+                    <option value="Bulb Issue">Bulb Issue</option>
+                    <option value="Cleanness">Cleanliness</option>
+                    <option value="Missing Table, Chair & Bed">Missing Table, Chair & Bed</option>
+                    <option value="Door Repair">Door Repair</option>
+                    <option value="Food Quality">Food Quality</option>
+                    <option value="Internet Problems">Internet Problems</option>
+                    <option value="Water Leakage">Water Leakage</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" id="btn" class="submit-btn">
+            <i class="fas fa-paper-plane"></i>
+            Submit Complaint
+        </button>
+    </form>
+
+    <!-- Popup modal -->
+    <div id="popup" class="popup">
+        <div class="popup-content">
+            <span id="closeBtn" class="close">&times;</span>
+            <i class="fas fa-check-circle"></i>
+            <h2>Successfully Submitted!</h2>
+            <p>Your complaint has been registered. We'll process it shortly.</p>
+            <button class="ok-btn" id="okBtn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('complaintForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            try {
+                // Send data to server
+                const response = await fetch('/post', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success popup
+                    document.getElementById('popup').style.display = 'block';
+                    // Reset form
+                    this.reset();
+                } else {
+                    alert('Error submitting complaint: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error submitting complaint. Please try again.');
+            }
+        });
+
+        document.getElementById('closeBtn').addEventListener('click', function() {
+            document.getElementById('popup').style.display = 'none';
+        });
+
+        document.getElementById('okBtn').addEventListener('click', function() {
+            document.getElementById('popup').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target == document.getElementById('popup')) {
+                document.getElementById('popup').style.display = 'none';
+            }
+        });
+
+        // Add floating labels effect
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.classList.remove('focused');
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
